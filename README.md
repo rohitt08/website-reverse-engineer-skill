@@ -2,9 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Standard: Agent Skills](https://img.shields.io/badge/Standard-SKILL.md-black.svg)](https://agentskills.io)
-[![IDE Support](https://img.shields.io/badge/Works%20With-Any%20AI%20IDE-brightgreen.svg)](#installation)
+[![IDE Support](https://img.shields.io/badge/Supported%20Agents%2FIDEs-10-brightgreen.svg)](#installation)
 
-An open-source **Agent Skill (`SKILL.md`)** that works in **any AI IDE** (Antigravity IDE, Cursor, Claude Code, Windsurf, GitHub Copilot, and CLI agents) to perform a black-box forensic audit of any live website URL and generate **6 clean-room specification files** before writing a single line of code.
+An open-source **Agent Skill (`SKILL.md`)** built for **Claude Code, Cursor, Gemini CLI, Codex, Antigravity 2.0, Antigravity CLI, GitHub Copilot, Kiro CLI, OpenCode, and AdaL** to perform a black-box forensic audit of any live website URL and generate **6 clean-room specification files** before writing a single line of code.
 
 ---
 
@@ -51,31 +51,61 @@ Generated in strict dependency layers so each file has one clear responsibility:
 
 ## Installation
 
-### Option 1: One-Command Universal Install (Recommended)
+### Option 1: One-Command Install (Recommended, Zero Prompts)
 
-Run this command in your project terminal:
+Install straight into your detected agent/IDE with no confirmation prompts:
 
 ```bash
-npx skills add rohitt08/website-reverse-engineer-skill
+npx skills add rohitt08/website-reverse-engineer-skill -y
 ```
 
-### Option 2: Manual Setup (Any Editor)
+Or install **globally** across all projects:
 
-Clone this repository and copy `skills/site-forensic-audit` into your editor's skills directory:
+```bash
+npx skills add rohitt08/website-reverse-engineer-skill -g -y
+```
 
-| AI Editor / Agent | Project-Level Path | Global Path (All Projects) |
-| :--- | :--- | :--- |
-| **Antigravity IDE** | `.agents/skills/site-forensic-audit/` | `~/.gemini/config/skills/site-forensic-audit/` |
-| **Cursor** | `.cursor/skills/site-forensic-audit/` | `~/.cursor/skills/site-forensic-audit/` |
-| **Claude Code** | `.claude/skills/site-forensic-audit/` | `~/.claude/skills/site-forensic-audit/` |
-| **Windsurf** | `.windsurf/skills/site-forensic-audit/` | `~/.codeium/windsurf/skills/site-forensic-audit/` |
-| **GitHub Copilot** | `.github/skills/site-forensic-audit/` | `~/.copilot/skills/site-forensic-audit/` |
+To target specific agent(s)/IDE(s) directly and skip the interactive agent picker:
+
+```bash
+npx skills add rohitt08/website-reverse-engineer-skill -a claude-code -y
+```
+
+Or install for all 10 supported agents/IDEs in one shot:
+
+```bash
+npx skills add rohitt08/website-reverse-engineer-skill -a claude-code cursor gemini-cli codex antigravity antigravity-cli github-copilot kiro-cli opencode adal -y
+```
+
+> **Note for Antigravity 2.0:** In `npx skills`, the `--agent` ID for **Antigravity 2.0** is `antigravity`. If you install via GitHub CLI (`gh skill`), use `antigravity2.0`:
+>
+> ```bash
+> gh skill preview rohitt08/website-reverse-engineer-skill skills/site-forensic-audit/SKILL.md
+> gh skill install rohitt08/website-reverse-engineer-skill skills/site-forensic-audit/SKILL.md --agent antigravity2.0
+> ```
+
+### Option 2: Manual Setup (Supported Agents & IDEs)
+
+Clone this repository and copy `skills/site-forensic-audit` into the path for your agent/IDE:
+
+| Agent / IDE | `--agent` ID | Project-Level Path | Global Path (All Projects) |
+| :--- | :--- | :--- | :--- |
+| **Claude Code** | `claude-code` | `.claude/skills/site-forensic-audit/` | `~/.claude/skills/site-forensic-audit/` |
+| **Cursor** | `cursor` | `.agents/skills/site-forensic-audit/` | `~/.cursor/skills/site-forensic-audit/` |
+| **Gemini CLI** | `gemini-cli` | `.agents/skills/site-forensic-audit/` | `~/.gemini/skills/site-forensic-audit/` |
+| **Codex** | `codex` | `.agents/skills/site-forensic-audit/` | `~/.agents/skills/site-forensic-audit/` |
+| **Antigravity 2.0** | `antigravity` | `.agents/skills/site-forensic-audit/` | `~/.gemini/config/skills/site-forensic-audit/` |
+| **Antigravity CLI** | `antigravity-cli` | `.agents/skills/site-forensic-audit/` | `~/.gemini/antigravity-cli/skills/site-forensic-audit/` |
+| **GitHub Copilot** | `github-copilot` | `.agents/skills/site-forensic-audit/` | `~/.copilot/skills/site-forensic-audit/` |
+| **Kiro CLI** | `kiro-cli` | `.kiro/skills/site-forensic-audit/` | `~/.kiro/skills/site-forensic-audit/` |
+| **OpenCode** | `opencode` | `.agents/skills/site-forensic-audit/` | `~/.config/opencode/skills/site-forensic-audit/` |
+| **AdaL** | `adal` | `.adal/skills/site-forensic-audit/` | `~/.adal/skills/site-forensic-audit/` |
 
 ---
 
 ## Usage
 
-1. Open an empty project folder in your AI IDE.
+1. Open an empty project folder in a supported agent or IDE.
 2. Prompt your agent:
 
 ```text
@@ -111,7 +141,7 @@ This skill performs **black-box behavioral and visual specification analysis** (
 
 ## FAQ
 
-**How does this work across different AI IDEs?**  
+**How does this work across all 10 supported agents and IDEs?**  
 It follows the open [Agent Skills (`SKILL.md`)](https://agentskills.io) standard with progressive disclosure ([SKILL.md](skills/site-forensic-audit/SKILL.md) loads [file-schemas.md](skills/site-forensic-audit/references/file-schemas.md) on demand).
 
 **What if a site relies heavily on client-side JavaScript?**  
