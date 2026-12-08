@@ -1,0 +1,90 @@
+name: Validate Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate SKILL.md frontmatter, local links, and safety patterns
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(".").resolve()
+          skills_dir = root / "skills"
+          skill_files = sorted(skills_dir.rglob("SKILL.md"))
+          if not skill_files:
+              sys.exit("No SKILL.md files found under skills/")
+
+          name_re = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+          link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          unsafe_patterns = [
+              ("SEC001", re.compile(r"rm\s+-[rf]{1,2}\s+/(?!\S)", re.IGNORECASE)),
+              ("SEC002", re.compile(r"curl\b[^\n]*\|\s*(?:sudo\s+)?(?:bash|sh|zsh)", re.IGNORECASE)),
+              ("SEC003", re.compile(r"wget\b[^\n]*\|\s*(?:sh|bash|zsh)", re.IGNORECASE)),
+              ("SEC004", re.compile(r"\bInvoke-Expression\b", re.IGNORECASE)),
+              ("SEC009", re.compile(r"(password|passwd|secret|api[_-]?key)\s*=\s*['\"][^'\"]{4,}['\"]", re.IGNORECASE)),
+          ]
+
+          errors = []
+          for skill_file in skill_files:
+              skill_root = skill_file.parent.resolve()
+              text = skill_file.read_text(encoding="utf-8")
+              lines = text.splitlines()
+              if len(lines) > 500:
+                  errors.append(f"{skill_file}: exceeds 500 lines ({len(lines)})")
+
+              fm_match = re.match(r"^---\s*\n(.*?)\n---(?:\s*\n|$)", text, re.DOTALL)
+              if not fm_match:
+                  errors.append(f"{skill_file}: missing YAML frontmatter")
+                  continue
+
+              fm = {}
+              for raw in fm_match.group(1).splitlines():
+                  if ":" in raw and not raw.startswith((" ", "\t")):
+                      k, v = raw.split(":", 1)
+                      fm[k.strip()] = v.strip().strip("'\"")
+
+              name = fm.get("name", "")
+              desc = fm.get("description", "")
+              if not name or not name_re.fullmatch(name) or len(name) > 64:
+                  errors.append(f"{skill_file}: invalid frontmatter 'name': {name!r}")
+              elif name != skill_root.name:
+                  errors.append(f"{skill_file}: 'name' ({name}) != folder ({skill_root.name})")
+              if not desc or len(desc) > 1024:
+                  errors.append(f"{skill_file}: missing or oversized 'description' ({len(desc)} chars)")
+
+              for md_file in sorted(skill_root.rglob("*.md")):
+                  md_text = md_file.read_text(encoding="utf-8")
+                  for link in link_re.findall(md_text):
+                      target = link.split("#", 1)[0].strip().strip("<>")
+                      if not target or target.startswith(("http://", "https://", "mailto:")):
+                          continue
+                      resolved = (md_file.parent / target).resolve()
+                      if not resolved.is_relative_to(skill_root):
+                          errors.append(f"{md_file}: link escapes skill root: {link}")
+                      elif not resolved.exists():
+                          errors.append(f"{md_file}: broken local link: {link}")
+                  for code, pat in unsafe_patterns:
+                      if pat.search(md_text):
+                          errors.append(f"{md_file}: matched unsafe pattern {code}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Validated {len(skill_files)} skill(s) cleanly.")
+          EOF
