@@ -32,7 +32,7 @@ Each file owns one domain and references upstream layers in one direction only:
 ### 2. `design.md` — UI/UX Direction & Tokens
 
 - **Aesthetic Philosophy & Visual Audit Summary:** Breakdown of visual style, information density, contrast, and layout rhythm extracted from `<TARGET_URL>`.
-- **Design Tokens Specification:** Copy-ready CSS custom properties / Tailwind config covering light & dark colors (surfaces, text, accents, semantics, borders), typography scale, spacing scale, border widths, border radii, shadows, and z-index layers.
+- **Design Tokens Specification:** Copy-ready CSS custom properties / Tailwind config covering light & dark colors (surfaces, text, accents, semantics, borders), typography scale, spacing scale, border widths, border radii, shadows, and z-index layers. Flag near-duplicate extracted values (e.g., `#1a1a1a` vs `#1b1b1b`, `15px` vs `16px`) under an **Open Token Questions** note for user resolution instead of publishing conflicting duplicate tokens.
 - **Component & Anatomy Blueprints:** Concrete structural specs for Navbar, Sidebar, Search Bar, Command Palette, Filter Bar, Cards, Workspace Header, Input/Output Panes, Action Toolbars, Badges, Toasts, and Empty/Error States.
 - **Responsive & Interaction Matrix:** Exact grid column counts at `1440px`, `768px`, and `390px`; mobile drawer behavior; hover/focus/active transitions; and loading skeleton rules.
 - **Rebranding Layer:** Explicit mapping of the CSS variables governing brand identity (primary accent, logo, display font, corner radius, shadow style) so the entire application can be reskinned cleanly.
@@ -77,6 +77,6 @@ Each file owns one domain and references upstream layers in one direction only:
 
 - **Audit Snapshot Metadata:** Audited URL (`<TARGET_URL>`), audit date, total routes/features cataloged, and any assets requiring fallback inspection.
 - **Architecture Decision Records (ADRs):** Key technical decisions made and their rationale (e.g., library and workspace template choices).
-- **Discovered Site Quirks & Edge Cases:** Non-obvious UX details, keyboard behaviors, styling nuances, or browser limitations uncovered during Phase 1.
+- **Discovered Site Quirks & Edge Cases:** Non-obvious UX details, keyboard behaviors, styling nuances, near-duplicate token candidates requiring confirmation, or browser limitations uncovered during Phase 1.
 - **Unverified Audit Gaps (`## Unverified Audit Gaps`):** Exact section listing any dynamic or gated elements that could not be inspected live, paired with the exact DevTools command to retrieve them.
 - **Living State & Session Handoff Protocol:** Current phase, active blockers, verified dependencies, and exact instructions to resume seamlessly in a fresh AI session.
